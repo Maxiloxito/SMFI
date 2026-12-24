@@ -1,0 +1,74 @@
+{
+  "version": 8,
+  "name": "SMFI costa de Tarapacá",
+  "glyphs": "asset://map/fonts/{fontstack}/{range}.pbf",
+  "sources": {
+    "costa": {
+      "type": "vector",
+      "url": "pmtiles://asset://map/tarapaca.pmtiles",
+      "attribution": "© OpenStreetMap"
+    }
+  },
+  "layers": [
+    { "id": "mar", "type": "background", "paint": { "background-color": "#B9D5E3" } },
+    { "id": "tierra", "type": "fill", "source": "costa", "source-layer": "earth",
+      "paint": { "fill-color": "#F1EADB" } },
+    { "id": "uso-suelo", "type": "fill", "source": "costa", "source-layer": "landuse", "minzoom": 10,
+      "filter": ["match", ["get", "kind"], ["beach", "sand", "industrial", "park", "national_park", "nature_reserve", "residential", "port"], true, false],
+      "paint": {
+        "fill-color": ["match", ["get", "kind"],
+          ["beach", "sand"], "#F7E6B8",
+          "industrial", "#E3DDD4",
+          "port", "#DCD9D3",
+          "residential", "#ECE4D6",
+          "#DDE8C9"]
+      } },
+    { "id": "agua", "type": "fill", "source": "costa", "source-layer": "water",
+      "filter": ["==", ["geometry-type"], "Polygon"],
+      "paint": { "fill-color": "#B9D5E3" } },
+    { "id": "edificios", "type": "fill", "source": "costa", "source-layer": "buildings", "minzoom": 15,
+      "paint": { "fill-color": "#DCD3C4" } },
+    { "id": "caminos-menores", "type": "line", "source": "costa", "source-layer": "roads", "minzoom": 12,
+      "filter": ["match", ["get", "kind"], ["minor_road", "other"], true, false],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#FFFFFF", "line-width": ["interpolate", ["exponential", 1.6], ["zoom"], 12, 0.6, 16, 5, 18, 12] } },
+    { "id": "senderos", "type": "line", "source": "costa", "source-layer": "roads", "minzoom": 14,
+      "filter": ["==", ["get", "kind"], "path"],
+      "paint": { "line-color": "#C7B89D", "line-width": 1, "line-dasharray": [2, 1.5] } },
+    { "id": "caminos-principales", "type": "line", "source": "costa", "source-layer": "roads",
+      "filter": ["match", ["get", "kind"], ["highway", "major_road"], true, false],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": {
+        "line-color": ["match", ["get", "kind"], "highway", "#E9A35B", "#F6D08F"],
+        "line-width": ["interpolate", ["exponential", 1.6], ["zoom"], 8, 0.8, 12, 2, 16, 8, 18, 16]
+      } },
+    { "id": "nombres-calles", "type": "symbol", "source": "costa", "source-layer": "roads", "minzoom": 15,
+      "filter": ["match", ["get", "kind"], ["major_road", "minor_road"], true, false],
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["NotoSansRegular"],
+        "text-size": 12
+      },
+      "paint": { "text-color": "#5A5146", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 } },
+    { "id": "barrios", "type": "symbol", "source": "costa", "source-layer": "places", "minzoom": 13,
+      "filter": ["==", ["get", "kind"], "neighbourhood"],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["NotoSansRegular"],
+        "text-size": 12,
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.08
+      },
+      "paint": { "text-color": "#7A6E5F", "text-halo-color": "#F1EADB", "text-halo-width": 1.5 } },
+    { "id": "localidades", "type": "symbol", "source": "costa", "source-layer": "places",
+      "filter": ["==", ["get", "kind"], "locality"],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["NotoSansMedium"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 8, 12, 14, 17],
+        "symbol-sort-key": ["-", 0, ["coalesce", ["get", "population_rank"], 0]]
+      },
+      "paint": { "text-color": "#1F3347", "text-halo-color": "#FFFFFF", "text-halo-width": 2 } }
+  ]
+}

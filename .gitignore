@@ -1,0 +1,23 @@
+# Gradle y Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Android Studio
+.idea/
+*.iml
+.cxx/
+captures/
+local.properties
+
+# Claves y variables de entorno
+*.jks
+*.keystore
+.env
+.env.*
+
+# Salidas y respaldos
+*.apk
+*.aab
+*.log
+respaldos/

@@ -1,0 +1,2 @@
+-keep class de.mkammerer.argon2.** { *; }
+-keepclassmembers class **$$serializer { *; }
