@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura de SMFI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Colores del tema de la app (Theme.kt): papel, tinta, azul de carta y amarillo de señal. */
+    :root {
+      color-scheme: light dark;
+      --paper: #f4f1e9;
+      --zone: rgba(18, 20, 23, 0.03);
+      --zone-line: rgba(18, 20, 23, 0.18);
+      --node: #fcfbf7;
+      --node-line: #121417;
+      --store: #e9e4d8;
+      --store-line: #4b5158;
+      --ink: #121417;
+      --muted: #3b4046;
+      --soft: #555a60;
+      --main: #0b2f50;
+      --api: #0b2f50;
+      --api-ink: #fcfbf7;
+      --api-muted: #dce5ee;
+      --accent: #ffd400;
+      --accent-line: #121417;
+      --accent-ink: #121417;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0b2f50;
+        --zone: rgba(252, 251, 247, 0.04);
+        --zone-line: rgba(252, 251, 247, 0.24);
+        --node: #143f66;
+        --node-line: #c9d5e0;
+        --store: #0f3759;
+        --store-line: #8fa6bb;
+        --ink: #fcfbf7;
+        --muted: #d3dde6;
+        --soft: #b3c2d0;
+        --main: #ffd400;
+        --api: #fcfbf7;
+        --api-ink: #0b2f50;
+        --api-muted: #3b4046;
+        --accent-line: #ffd400;
+      }
+    }
+
+    body {
+      font-family: 'Geist', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .frame { max-width: 840px; margin: 0 auto; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: 2rem; font-weight: 400; line-height: 1.15; margin-bottom: 1rem; padding-left: 40px; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 840px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Arquitectura de SMFI</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 840 672" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arquitectura-title arquitectura-desc">
+        <title id="arquitectura-title">Arquitectura de SMFI</title>
+        <desc id="arquitectura-desc">La app Android guarda los formularios y las fotos en una base local y en una cola de sincronización, la API recibe lotes de hasta 50 cambios, los guarda en MariaDB con una auditoría encadenada por hash y devuelve recibos, folios y catálogos.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/></marker>
+          <marker id="arrow-main" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--main)"/></marker>
+        </defs>
+
+        <rect width="840" height="672" rx="12" fill="var(--paper)"/>
+
+        <!-- Zonas: el teléfono arriba, el servidor abajo. El espacio entre ambas es la red. -->
+        <rect x="40" y="40" width="760" height="252" rx="8" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1"/>
+        <text x="56" y="62" fill="var(--soft)" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">APP ANDROID</text>
+        <rect x="40" y="380" width="760" height="252" rx="8" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1"/>
+        <text x="56" y="402" fill="var(--soft)" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">BACKEND</text>
+
+        <!-- Bases de datos: cada una contiene su tabla especial (sync_queue y audit_events). -->
+        <rect x="56" y="180" width="728" height="96" rx="6" fill="var(--store)" stroke="var(--store-line)" stroke-width="1"/>
+        <text x="80" y="214" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif">Base local en Room</text>
+        <text x="80" y="236" fill="var(--muted)" font-size="12" font-family="'Geist', system-ui, sans-serif">Registros, catálogos y folios reservados</text>
+        <text x="80" y="254" fill="var(--muted)" font-size="12" font-family="'Geist', system-ui, sans-serif">Datos sensibles cifrados con AES-GCM</text>
+
+        <rect x="56" y="520" width="728" height="96" rx="6" fill="var(--store)" stroke="var(--store-line)" stroke-width="1"/>
+        <text x="80" y="554" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif">Base central en MariaDB</text>
+        <text x="80" y="576" fill="var(--muted)" font-size="12" font-family="'Geist', system-ui, sans-serif">Registros, usuarios y catálogos</text>
+        <text x="80" y="594" fill="var(--muted)" font-size="12" font-family="'Geist', system-ui, sans-serif">23 migraciones con Flyway</text>
+
+        <!-- Flechas -->
+        <line x1="176" y1="140" x2="176" y2="180" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="440" y1="140" x2="440" y2="180" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="624" y1="260" x2="624" y2="416" stroke="var(--main)" stroke-width="2" marker-end="url(#arrow-main)"/>
+        <line x1="176" y1="416" x2="176" y2="276" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <line x1="176" y1="480" x2="176" y2="520" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="624" y1="480" x2="624" y2="536" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <!-- Lo que cruza la red -->
+        <rect x="184" y="318" width="140" height="36" rx="2" fill="var(--paper)"/>
+        <text x="192" y="332" fill="var(--soft)" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">RECIBOS, FOLIOS</text>
+        <text x="192" y="348" fill="var(--soft)" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">Y CATÁLOGOS</text>
+        <rect x="632" y="318" width="140" height="36" rx="2" fill="var(--paper)"/>
+        <text x="640" y="332" fill="var(--ink)" font-size="12" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">LOTES DE HASTA</text>
+        <text x="640" y="348" fill="var(--ink)" font-size="12" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">50 CAMBIOS</text>
+
+        <!-- Entradas -->
+        <rect x="56" y="76" width="240" height="64" rx="6" fill="var(--node)" stroke="var(--node-line)" stroke-width="1"/>
+        <text x="176" y="104" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Formularios</text>
+        <text x="176" y="124" fill="var(--muted)" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Jetpack Compose</text>
+        <rect x="320" y="76" width="240" height="64" rx="6" fill="var(--node)" stroke="var(--node-line)" stroke-width="1"/>
+        <text x="440" y="104" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cámara y OCR</text>
+        <text x="440" y="124" fill="var(--muted)" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CameraX + ML Kit</text>
+        <text x="592" y="103" fill="var(--ink)" font-size="22" font-style="italic" font-family="'Instrument Serif', serif">Todo esto funciona</text>
+        <text x="592" y="128" fill="var(--ink)" font-size="22" font-style="italic" font-family="'Instrument Serif', serif">sin señal</text>
+
+        <!-- Cola: el punto focal -->
+        <rect x="480" y="196" width="288" height="64" rx="6" fill="var(--accent)" stroke="var(--accent-line)" stroke-width="1.2"/>
+        <text x="624" y="224" fill="var(--accent-ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cola de sincronización</text>
+        <text x="624" y="244" fill="var(--accent-ink)" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cada cambio lleva su propio ID</text>
+
+        <!-- Servidor -->
+        <rect x="56" y="416" width="728" height="64" rx="6" fill="var(--api)" stroke="var(--api)" stroke-width="1"/>
+        <text x="420" y="444" fill="var(--api-ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">API REST en Ktor</text>
+        <text x="420" y="464" fill="var(--api-muted)" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Revisa la sesión, los permisos y la versión de cada cambio</text>
+        <rect x="480" y="536" width="288" height="64" rx="6" fill="var(--node)" stroke="var(--node-line)" stroke-width="1"/>
+        <text x="624" y="564" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Auditoría</text>
+        <text x="624" y="584" fill="var(--muted)" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Encadenada por hash SHA-256</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

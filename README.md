@@ -43,22 +43,12 @@ En terreno se anota en papel y después se vuelve a escribir todo en la oficina.
 
 ## Cómo funciona
 
-```mermaid
-flowchart TB
-    subgraph telefono [App Android]
-        direction LR
-        UI[Formularios<br>en Compose] --> ROOM[(Room<br>datos sensibles cifrados)]
-        CAM[CameraX y<br>OCR con ML Kit] --> ROOM
-        ROOM --> COLA[Cola de<br>sincronización]
-    end
-    subgraph servidor [Backend]
-        direction LR
-        API[API REST<br>en Ktor] --> DB[(MariaDB<br>23 migraciones Flyway)]
-        API --> AUD[Auditoría<br>encadenada por hash]
-    end
-    telefono -- lotes de hasta 50 cambios --> servidor
-    servidor -- recibos, folios y catálogos --> telefono
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="imagenes/arquitectura-oscuro.png">
+    <img src="imagenes/arquitectura-claro.png" width="840" alt="En la app Android, los formularios y la cámara con OCR guardan todo en una base local con Room, que incluye la cola de sincronización y funciona sin señal. La API REST en Ktor recibe lotes de hasta 50 cambios, los guarda en MariaDB junto con una auditoría encadenada por hash y devuelve recibos, folios y catálogos.">
+  </picture>
+</p>
 
 La sincronización sigue cuatro reglas:
 
