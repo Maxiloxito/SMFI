@@ -44,18 +44,20 @@ En terreno se anota en papel y después se vuelve a escribir todo en la oficina.
 ## Cómo funciona
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph telefono [App Android]
+        direction LR
         UI[Formularios<br>en Compose] --> ROOM[(Room<br>datos sensibles cifrados)]
         CAM[CameraX y<br>OCR con ML Kit] --> ROOM
         ROOM --> COLA[Cola de<br>sincronización]
     end
     subgraph servidor [Backend]
+        direction LR
         API[API REST<br>en Ktor] --> DB[(MariaDB<br>23 migraciones Flyway)]
         API --> AUD[Auditoría<br>encadenada por hash]
     end
-    COLA -- lotes de hasta 50 cambios --> API
-    API -- recibos, folios y catálogos --> ROOM
+    telefono -- lotes de hasta 50 cambios --> servidor
+    servidor -- recibos, folios y catálogos --> telefono
 ```
 
 La sincronización sigue cuatro reglas:
